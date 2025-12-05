@@ -1,0 +1,34 @@
+type Query {
+    me: User
+    myAccounts: [Account]
+}
+
+type Mutation {
+    createAccount(type: String!): Account
+    transferFunds(sourceAccountNumber: String!, targetAccountNumber: String!, amount: Float!): String
+}
+
+type User {
+    id: ID
+    username: String
+    email: String
+    fullName: String
+    role: String
+}
+
+type Account {
+    id: ID
+    accountNumber: String
+    balance: Float
+    accountType: String
+    userId: String
+}
+
+type Transaction {
+    id: ID
+    sourceAccountNumber: String
+    targetAccountNumber: String
+    amount: Float
+    description: String
+    timestamp: String
+}
