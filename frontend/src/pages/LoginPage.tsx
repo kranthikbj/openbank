@@ -16,15 +16,15 @@ export default function LoginPage() {
         try {
             const response = await api.post('/auth/login', { username, password });
             login(response.data.token, { username: response.data.username, role: response.data.role });
-            navigate('/');
+            navigate('/dashboard');
         } catch (err: any) {
             setError('Invalid credentials');
         }
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-slate-50">
-            <div className="p-8 bg-white rounded-xl shadow-md space-y-6 w-96 border border-slate-100">
+        <div className="flex items-center justify-center min-h-screen bg-slate-50 px-4">
+            <div className="p-8 bg-white rounded-xl shadow-md space-y-6 w-full max-w-md border border-slate-100">
                 <div className="text-center">
                     <div className="h-12 w-12 bg-slate-900 text-white rounded-lg flex items-center justify-center mx-auto mb-4 text-2xl font-bold">B</div>
                     <h2 className="text-2xl font-bold text-slate-900">Welcome Back</h2>

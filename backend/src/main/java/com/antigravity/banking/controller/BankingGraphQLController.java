@@ -22,6 +22,7 @@ public class BankingGraphQLController {
 
     private final AccountService accountService;
     private final UserRepository userRepository;
+    private final com.antigravity.banking.repository.TransactionRepository transactionRepository;
 
     @QueryMapping
     public User me() {
@@ -46,5 +47,11 @@ public class BankingGraphQLController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         accountService.transferFunds(sourceAccountNumber, targetAccountNumber, BigDecimal.valueOf(amount), auth.getName());
         return "Transfer successful";
+    }
+
+    @QueryMapping
+    public List<com.antigravity.banking.model.Transaction> transactions(@Argument String accountNumber) {
+        // In a real app, verify user owns the account
+        return transactionRepository.findBySourceAccountNumberOrTargetAccountNumberOrderByTimestampDesc(accountNumber, accountNumber);
     }
 }

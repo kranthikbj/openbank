@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { graphqlRequest } from '../api/axios';
+import { useNavigate } from 'react-router-dom';
+import Navbar from '../components/Navbar';
 import { Plus, CreditCard, DollarSign } from 'lucide-react';
 
 interface Account {
@@ -11,7 +12,7 @@ interface Account {
 }
 
 export default function DashboardPage() {
-    const { user, logout } = useAuth();
+    const navigate = useNavigate();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -56,23 +57,12 @@ export default function DashboardPage() {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <nav className="bg-white border-b shadow-sm">
-                <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-2 font-bold text-xl text-slate-900">
-                        <div className="h-8 w-8 rounded-lg bg-slate-900 flex items-center justify-center text-white">B</div>
-                        <span>Banque</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium text-slate-600">Hello, {user?.username}</span>
-                        <button onClick={logout} className="text-sm text-red-600 font-medium hover:text-red-700">Logout</button>
-                    </div>
-                </div>
-            </nav>
+            <Navbar />
 
             <main className="container mx-auto px-4 py-8">
-                <div className="flex justify-between items-center mb-8">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                     <h1 className="text-2xl font-bold text-slate-900">My Accounts</h1>
-                    <button onClick={createAccount} className="btn btn-primary flex items-center gap-2">
+                    <button onClick={createAccount} className="btn btn-primary w-full md:w-auto flex items-center justify-center gap-2">
                         <Plus size={16} /> Open New Account
                     </button>
                 </div>
@@ -89,26 +79,41 @@ export default function DashboardPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {accounts.map(acc => (
-                            <div key={acc.id} className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-shadow">
-                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                                    <DollarSign size={80} />
+                            <div key={acc.id} className="card-indian-bank">
+                                <div className="card-bg-icon">
+                                    <DollarSign size={150} />
                                 </div>
-                                <div className="flex justify-between items-start mb-4">
-                                    <div>
-                                        <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">{acc.accountType}</p>
-                                        <p className="text-lg font-mono text-slate-700 mt-1">{acc.accountNumber}</p>
+                                <div className="relative z-10">
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div>
+                                            <p className="label">Account Number</p>
+                                            <p className="font-mono text-lg opacity-90">{acc.accountNumber}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="label">Type</p>
+                                            <p className="font-medium">{acc.accountType}</p>
+                                        </div>
                                     </div>
-                                    <div className="h-10 w-10 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600">
-                                        <CreditCard size={20} />
+
+                                    <div className="mb-6">
+                                        <p className="label">Available Balance</p>
+                                        <p className="value">${acc.balance.toFixed(2)}</p>
                                     </div>
-                                </div>
-                                <div>
-                                    <p className="text-sm text-slate-500 mb-1">Available Balance</p>
-                                    <h3 className="text-3xl font-bold text-slate-900">${acc.balance.toFixed(2)}</h3>
-                                </div>
-                                <div className="mt-6 pt-4 border-t border-slate-100 flex gap-2">
-                                    <button onClick={() => window.location.href = '/transfer'} className="flex-1 btn btn-secondary text-xs">Transfer</button>
-                                    <button className="flex-1 btn btn-outline text-xs">History</button>
+
+                                    <div className="flex gap-3 mt-4">
+                                        <button
+                                            onClick={() => navigate('/transfer')}
+                                            className="bg-white text-blue-700 px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-slate-100 transition-colors"
+                                        >
+                                            Transfer
+                                        </button>
+                                        <button
+                                            onClick={() => navigate(`/account/${acc.accountNumber}`)}
+                                            className="btn-passbook"
+                                        >
+                                            Passbook
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         ))}

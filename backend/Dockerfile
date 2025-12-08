@@ -1,5 +1,5 @@
 # Build Stage
-FROM gradle:jdk21-jammy AS build
+FROM gradle:8.5-jdk21 AS build
 WORKDIR /app
 COPY . .
 RUN gradle build -x test --no-daemon

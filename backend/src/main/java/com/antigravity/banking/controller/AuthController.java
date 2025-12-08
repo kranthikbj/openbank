@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,6 +24,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final UserDetailsService userDetailsService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
@@ -33,12 +35,10 @@ public class AuthController {
                 .fullName(request.getFullName())
                 .role(Role.USER)
                 .build();
-        repository.save(user);
-        var jwtToken = jwtService.generateToken(new UserDetailsServiceImpl(repository).loadUserByUsername(user.getUsername()));
-        // Note: Hacky usage of service direct instantiation for token generation, better to use UserDetails from User object if it implemented it
-        // Or better, let's just implement UserDetails on User Entity or map it.
-        // For now, I'll map it manually here to avoid changing User Entity too much in this step.
-        // Actually, UserDetailsServiceImpl loads from DB, which works.
+        repository.save(user); // Important: Save user first so loadUserByUsername works (it fetches from DB)
+        
+        var userDetails = userDetailsService.loadUserByUsername(user.getUsername());
+        var jwtToken = jwtService.generateToken(userDetails);
         
         return ResponseEntity.ok(AuthResponse.builder()
                 .token(jwtToken)
@@ -53,7 +53,7 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
         var user = repository.findByUsername(request.getUsername()).orElseThrow();
-        var userDetails = new UserDetailsServiceImpl(repository).loadUserByUsername(user.getUsername());
+        var userDetails = userDetailsService.loadUserByUsername(user.getUsername());
         var jwtToken = jwtService.generateToken(userDetails);
         return ResponseEntity.ok(AuthResponse.builder()
                 .token(jwtToken)

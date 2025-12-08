@@ -1,6 +1,7 @@
 type Query {
     me: User
     myAccounts: [Account]
+    transactions(accountNumber: String!): [Transaction]
 }
 
 type Mutation {
